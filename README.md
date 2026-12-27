@@ -1,206 +1,169 @@
-# 🚀 DriftForge AI
+# DriftForge AI
+### Credit Risk Monitoring and Automated Retraining System
 
-### A Self-Healing Credit Risk MLOps Platform
+DriftForge AI is an end-to-end MLOps project built to simulate the lifecycle of a machine learning model in a production environment.
 
-An end-to-end **production-grade machine learning system** that detects data drift, monitors model performance, and automatically retrains and redeploys improved models.
+The system focuses on monitoring a credit risk model after deployment, identifying changes in incoming data, tracking model performance, and automating retraining when necessary.
 
-Built to simulate how **real-world ML systems operate in fintech and enterprise environments**.
+It combines a prediction API, monitoring pipelines, model versioning, experiment tracking, and a frontend dashboard.
 
----
+## Overview
 
-# 📌 Overview
+The project covers the following parts of the ML lifecycle:
 
-DriftForge AI is not just a model — it is a **complete ML lifecycle platform**.
+- Real-time credit default prediction using a FastAPI service.
+- Logging of prediction inputs, outputs, and timestamps.
+- Detection of data drift in incoming production data.
+- Monitoring of model performance using ROC-AUC and Recall.
+- Automated retraining using historical and production data.
+- Evaluation of candidate models before promotion.
+- Model versioning and experiment tracking with MLflow.
+- Dashboard for monitoring model health and retraining activity.
+- CI/CD pipeline for automated validation and builds.
 
-It includes:
+## Architecture
 
-* Real-time prediction API
-* Production data logging
-* Data & concept drift detection
-* Automated retraining pipeline
-* Model versioning & registry
-* MLflow experiment tracking
-* Monitoring dashboard
-* Frontend control console
-* CI/CD automation
+The system follows this workflow:
 
----
-
-# 🧭 System Architecture
-
+```text
+Frontend (React)
+       |
+       v
+Prediction API (FastAPI)
+       |
+       v
+  ML Model
+       |
+       v
+Prediction Logging
+       |
+       v
+Monitoring Pipelines
+(Data Drift / Performance)
+       |
+       v
+   Trigger Engine
+       |
+       v
+Retraining Pipeline
+       |
+       v
+Model Evaluation
+       |
+       v
+Model Registry (MLflow)
+       |
+       v
+Updated Production Model
 ```
-Frontend UI → FastAPI → ML Model
-                    ↓
-                Logging
-                    ↓
-          Monitoring Pipelines
-        (Drift + Performance)
-                    ↓
-            Trigger Engine
-                    ↓
-          Retraining Pipeline
-                    ↓
-            Model Versioning
-                    ↓
-                MLflow
-                    ↓
-          Monitoring Dashboard
-```
 
----
+## Main Components
 
-# ⚙️ Key Features
+### 1. Prediction API
+- Built using FastAPI.
+- Accepts loan-related inputs and returns credit default probabilities.
+- Converts prediction probabilities into risk classifications.
 
-## 🔮 Prediction API
+### 2. Prediction Logging
+- Records incoming prediction requests and model outputs.
+- Stores timestamps and relevant input features.
+- Provides data for subsequent monitoring and retraining.
 
-* Built with FastAPI
-* Real-time credit default prediction
-* Returns probability + risk classification
+### 3. Drift Detection
+- Uses Evidently to monitor changes in incoming feature distributions.
+- Calculates the percentage of features showing drift.
+- Generates drift reports to identify potential changes in production data.
 
----
+### 4. Model Performance Monitoring
+- Tracks metrics such as ROC-AUC and Recall.
+- Evaluates model performance using production outcomes when available.
+- Helps identify potential concept drift and model degradation.
 
-## 📝 Production Logging
+### 5. Automated Retraining
+- Combines historical training data with newly collected production data.
+- Trains a candidate model when monitoring conditions trigger retraining.
+- Compares the candidate against the current production model.
+- Promotes the candidate only when it satisfies the evaluation criteria.
 
-* Logs every prediction
-* Stores inputs, outputs, timestamps
-* Enables monitoring and retraining
+### 6. Model Versioning and Experiment Tracking
+- Maintains versioned model artifacts.
+- Uses MLflow to track experiments, parameters, metrics, and artifacts.
+- Keeps track of retraining runs and model evaluation results.
 
----
+### 7. Monitoring Dashboard
+Built using Streamlit to display:
+- Data drift reports.
+- Model performance metrics.
+- Prediction statistics.
+- Model versions.
+- Retraining history.
 
-## 📉 Data Drift Detection
+### 8. Frontend
+A React-based interface that allows users to:
+- Enter loan details.
+- Generate credit risk predictions.
+- View prediction probabilities and risk classifications.
+- Trigger monitoring and retraining workflows.
 
-* Detects feature distribution changes
-* Computes drifted feature %
-* Signals model degradation
+## Technology Stack
 
----
+| Component | Technology |
+|---|---|
+| Backend API | FastAPI |
+| Machine Learning | Scikit-learn |
+| Drift Monitoring | Evidently |
+| Experiment Tracking | MLflow |
+| Monitoring Dashboard | Streamlit |
+| Frontend | React, Tailwind CSS |
+| Automation | Python |
+| CI/CD | GitHub Actions |
+| Containerization | Docker |
 
-## 📊 Performance Monitoring
+## Project Structure
 
-* Tracks ROC-AUC and Recall
-* Detects concept drift
-* Uses production outcomes
-
----
-
-## 🤖 Auto-Retraining System
-
-* Combines historical + production data
-* Retrains candidate model
-* Compares against production model
-* Promotes only if performance improves
-
----
-
-## 🗂️ Model Versioning
-
-* Versioned models (`model_v1`, `model_v2`, …)
-* Registry-based production pointer
-
----
-
-## 🧪 MLflow Experiment Tracking
-
-* Logs parameters, metrics, artifacts
-* Tracks retraining runs
-* Enables auditability
-
----
-
-## 🖥️ Monitoring Dashboard
-
-* Drift status
-* Performance metrics
-* Retraining history
-* Model version display
-
----
-
-## 🌐 Frontend Control Console
-
-* Input loan details
-* View prediction + risk
-* Trigger monitoring & retraining
-
----
-
-## 🔁 CI/CD Pipeline
-
-* Automated monitoring validation
-* Retraining checks
-* Frontend build
-* Docker packaging
-
----
-
-# 🧱 Tech Stack
-
-| Layer            | Technology       |
-| ---------------- | ---------------- |
-| Backend          | FastAPI          |
-| ML               | Scikit-learn     |
-| Monitoring       | Evidently        |
-| Tracking         | MLflow           |
-| Dashboard        | Streamlit        |
-| Frontend         | React + Tailwind |
-| Automation       | Python           |
-| CI/CD            | GitHub Actions   |
-| Containerization | Docker           |
-
----
-
-# 📂 Project Structure
-
-```
+```text
 ml-drift-system/
 │
-├── api/                  # FastAPI service
-├── monitoring/           # Drift & performance pipelines
-├── retraining/           # Trigger + retrain pipeline
-├── dashboard/            # Streamlit dashboard
-├── frontend/             # React UI
-├── models/               # Model versions
+├── api/                  # FastAPI prediction service
+├── monitoring/           # Drift and performance monitoring
+├── retraining/           # Retraining and evaluation pipeline
+├── dashboard/            # Streamlit monitoring dashboard
+├── frontend/             # React frontend
+├── models/               # Versioned model artifacts
 ├── logs/                 # Prediction logs
-├── run_system.py         # Orchestrator
+├── run_system.py         # Monitoring/retraining orchestrator
 ├── requirements.txt
-└── .github/workflows/    # CI/CD pipeline
+└── .github/
+    └── workflows/        # GitHub Actions workflows
 ```
 
----
+## Running Locally
 
-# ▶️ How to Run
-
-## 1️⃣ Start API
+**1. Start the prediction API**
 
 ```bash
 uvicorn api.main:app --reload
 ```
 
-👉 http://127.0.0.1:8000/docs
+API documentation: http://127.0.0.1:8000/docs
 
----
-
-## 2️⃣ Start MLflow
+**2. Start MLflow**
 
 ```bash
 mlflow ui
 ```
 
-👉 http://127.0.0.1:5000
+MLflow UI: http://127.0.0.1:5000
 
----
-
-## 3️⃣ Start Dashboard
+**3. Start the monitoring dashboard**
 
 ```bash
 streamlit run dashboard/app.py
 ```
 
-👉 http://localhost:8501
+Dashboard: http://localhost:8501
 
----
-
-## 4️⃣ Start Frontend
+**4. Start the frontend**
 
 ```bash
 cd frontend
@@ -208,84 +171,35 @@ npm install
 npm run dev
 ```
 
-👉 http://localhost:5173
+Frontend: http://localhost:5173
 
----
-
-## 5️⃣ Run Monitoring + Retraining
+**5. Run monitoring and retraining**
 
 ```bash
 python run_system.py
 ```
 
----
+## Metrics
 
-# 🔁 CI/CD Pipeline
+The system tracks:
 
-Automated using GitHub Actions.
+- Feature-level data drift.
+- Percentage of drifted features.
+- ROC-AUC and Recall.
+- Prediction distribution.
+- Model version and retraining history.
 
-Pipeline includes:
+## Future Improvements
 
-* Dependency installation
-* Monitoring validation
-* Retraining trigger checks
-* Frontend build
-* Docker image creation
+- Deployment on AWS or GCP.
+- Kubernetes-based orchestration.
+- Integration with a feature store.
+- Automated Slack and email alerts.
+- A/B testing for model versions.
+- Real-time monitoring and model serving.
 
----
+## About
 
-# 📊 Metrics Tracked
+DriftForge AI was built to explore the practical aspects of deploying and maintaining machine learning systems beyond initial model training.
 
-* Data drift status
-* Drifted feature %
-* ROC-AUC
-* Recall
-* Prediction distribution
-* Retraining events
-
----
-
-# 🧠 Real-World Relevance
-
-This system mirrors production ML platforms used in:
-
-* Banking risk modeling
-* Loan underwriting
-* Fraud detection
-* Fintech ML systems
-
-It demonstrates:
-
-* Handling model decay
-* Continuous monitoring
-* Automated retraining
-* Model governance
-
----
-
-# 🚀 Future Enhancements
-
-* Cloud deployment (AWS/GCP)
-* Kubernetes orchestration
-* Feature store integration
-* Real-time monitoring
-* Alerting system (Slack/Email)
-* A/B model testing
-
----
-
-# 👨‍💻 Author
-
-Built as a full-stack MLOps system demonstrating:
-
-* Production ML lifecycle design
-* Monitoring & observability
-* Automated retraining pipelines
-* Experiment tracking
-* Full-stack ML deployment
-
----
-
-# ⭐ If You Like This Project
-
-Star ⭐ the repo and feel free to connect or contribute!
+The project brings together model serving, monitoring, experiment tracking, automated retraining, and frontend integration in a single system.
